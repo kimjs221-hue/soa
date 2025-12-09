@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>소아물리치료 게임 모드 퀴즈 템플릿</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #222b45, #050814);
+      color: #f7f9fc;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(8, 10, 26, 0.96);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #141e30, #243b55);
+    }
+    header .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 span.badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffdd57;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    header p {
+      font-size: 11px;
+      color: #cbd5f5;
+      opacity: 0.9;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .mode-toggle button {
+      border: none;
+      background: transparent;
+      color: #cbd5ff;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 70px;
+      transition: 0.18s ease;
+    }
+    .mode-toggle button.active {
+      background: #ff4f6a;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(255, 79, 106, 0.6);
+    }
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .left-pane {
+      flex: 2.2;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .right-pane {
+      flex: 1.2;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: radial-gradient(circle at top left, #111827, #020617);
+    }
+    .panel {
+      background: radial-gradient(circle at top left, #10152d, #050817);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .panel-header h2 {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #9ca3ff;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    select,
+    button,
+    input[type="text"] {
+      font-family: inherit;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 255, 0.7);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      font-size: 12px;
+      padding: 6px 10px;
+      outline: none;
+    }
+    select {
+      padding-right: 26px;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #9ca3ff 50%),
+        linear-gradient(135deg, #9ca3ff 50%, transparent 50%);
+      background-position: calc(100% - 12px) 9px, calc(100% - 7px) 9px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    button {
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #ff4f6a, #ff914d);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(248, 113, 113, 0.6);
+    }
+    button.primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 22px rgba(248, 113, 113, 0.8);
+    }
+    button.secondary {
+      border-color: rgba(148, 163, 255, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+    button.secondary:hover {
+      background: rgba(30, 64, 175, 0.7);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+    #questionMeta {
+      font-size: 11px;
+      color: #9ca3ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    #questionText {
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    ul.options {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .option-item {
+      border-radius: 10px;
+      padding: 7px 9px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 255, 0.5);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .option-item.correct {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.12);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+    }
+    .option-item.wrong {
+      border-color: #fb7185;
+      background: rgba(248, 113, 113, 0.12);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.4);
+    }
+    .option-label {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: #c7d2fe;
+      min-width: 16px;
+    }
+    .option-text {
+      flex: 1;
+    }
+    .option-item input {
+      margin-top: 3px;
+      accent-color: #ff4f6a;
+    }
+    .answer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    #recallInput {
+      flex: 1;
+    }
+    #feedback {
+      font-size: 12px;
+      min-height: 18px;
+    }
+    #feedback.correct {
+      color: #4ade80;
+    }
+    #feedback.wrong {
+      color: #fb7185;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .stat-card {
+      background: radial-gradient(circle at top, #020617, #020617);
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid rgba(148, 163, 255, 0.4);
+      font-size: 11px;
+    }
+    .stat-label {
+      opacity: 0.7;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 255, 0.4);
+      white-space: nowrap;
+    }
+    .wrong-list {
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 6px;
+      padding-right: 4px;
+    }
+    .wrong-item {
+      font-size: 11px;
+      padding: 6px 6px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+    }
+    .wrong-item strong {
+      color: #fecaca;
+    }
+    .mini {
+      font-size: 10px;
+      opacity: 0.7;
+    }
+    @media (max-width: 820px) {
+      .layout {
+        flex-direction: column;
+      }
+      .left-pane {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 16px;
+      }
+      .panel {
+        padding: 10px 11px;
+      }
+      #questionText {
+        font-size: 14px;
+      }
+      .option-item {
+        font-size: 12px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>
+          소아물리치료 문제은행
+          <span class="badge">게임 모드 템플릿</span>
+        </h1>
+        <p>문제 데이터는 직접 채워 넣는 버전</p>
+      </div>
+      <div class="mode-toggle">
+        <button id="modeQuiz" class="active">객관식 퀴즈</button>
+        <button id="modeRecall">암기 모드</button>
+      </div>
+    </header>
+    <div class="layout">
+      <div class="left-pane">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>🎮 문제 영역</h2>
+            <span class="chip" id="categoryChip">소아물리치료</span>
+          </div>
+          <div class="controls-row">
+            <select id="categorySelect">
+              <option value="ALL">소아물리치료 (전체)</option>
+            </select>
+            <button class="secondary" id="shuffleBtn">섞어서 다시 시작</button>
+          </div>
+          <div id="questionMeta">
+            <span id="qIndex">문제 0 / 0</span>
+            <span id="qInfo">난이도 : 국시</span>
+          </div>
+          <div id="questionText">
+            문제 데이터가 없습니다. questionBank에 문제를 추가해 주세요.
+          </div>
+          <ul class="options" id="optionsList"></ul>
+          <div class="answer-row" id="recallRow" style="display:none;">
+            <input
+              type="text"
+              id="recallInput"
+              placeholder="키워드 입력 (정답 전체 말고 핵심어만 써도 인정)"
+            />
+            <button class="secondary" id="recallCheckBtn">체크</button>
+          </div>
+          <div class="controls-row">
+            <button class="primary" id="checkBtn">정답 확인</button>
+            <button class="secondary" id="nextBtn" disabled>다음 문제</button>
+          </div>
+          <div id="feedback"></div>
+        </div>
+      </div>
+      <div class="right-pane">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📊 진행 상황</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">진행률</div>
+              <div class="stat-value" id="statProgress">0%</div>
+              <div class="mini" id="statCount">0 / 0문제</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">정답률</div>
+              <div class="stat-value" id="statAccuracy">0%</div>
+              <div class="mini" id="statScore">0점</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">연속 정답</div>
+              <div class="stat-value" id="statCombo">0</div>
+              <div class="mini" id="statBestCombo">최고 0연속</div>
+            </div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">국가고시 대비</span>
+            <span class="tag">소아물리치료 전용</span>
+            <span class="tag">오답 자동 저장</span>
+            <span class="tag">암기모드 키워드 인식</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📚 오답 노트</h2>
+          </div>
+          <div class="mini">틀린 문제들이 자동으로 쌓입니다. (현재는 문제 없음)</div>
+          <div class="wrong-list" id="wrongList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 소아물리치료 전용 설정 =====
+    const DEFAULT_CATEGORY = "소아물리치료";
+
+    // 🔹 이 배열만 편집하면 됨! (문제 추가 영역)
+    const rawQuestions = [
+  {
+    question: "경직형(spastic) 뇌성마비의 반신마비형에 대한 설명으로 옳은 것은?",
+    options: [
+      "항상 양측 팔다리에 침범하며 예후가 매우 나쁘다.",
+      "한쪽 팔다리에만 침범하며 일상생활 기능(ADL) 예후가 좋은 경우가 많다.",
+      "주로 소뇌 손상과 관련되어 균형장애가 주증상이다.",
+      "저긴장이 특징이며 보행이 거의 불가능하다.",
+      "주로 말초신경 손상과 관련된다."
+    ],
+    answer: 2,
+    explanation:
+      "경직형 뇌성마비 중 약 20%가 반신마비형이며, 한쪽 팔다리에만 침범하고 ADL 예후는 비교적 좋은 편이다.",
+    keywords: ["경직형", "반신마비", "ADL", "예후 좋음"]
+  },
+  {
+    question: "경직형(spastic) 뇌성마비 중 반신마비(한쪽 팔다리 침범)의 비율로 가장 알맞은 것은?",
+    options: ["약 5%", "약 10%", "약 20%", "약 40%", "약 60%"],
+    answer: 3,
+    explanation: "경직형 뇌성마비의 약 20% 정도가 한쪽 팔다리가 침범된 반신마비형이다.",
+    keywords: ["경직형", "반신마비", "20%"]
+  },
+  {
+    question: "실조형(ataxic) 뇌성마비의 특징으로 옳은 것은?",
+    options: [
+      "근긴장 증가와 경직이 주증상이다.",
+      "소뇌 손상과 연관되며 균형과 협응에 문제가 있다.",
+      "불수의적 비틀림 운동이 주로 관찰된다.",
+      "근긴장이 매우 높아 경직형과 동일한 양상을 보인다.",
+      "주로 말초신경계 병변으로 인해 발생한다."
+    ],
+    answer: 2,
+    explanation:
+      "실조형 뇌성마비는 소뇌 손상과 연관되어 균형(balance), 협응(coordination)에 문제가 나타나고 저긴장이 동반될 수 있다.",
+    keywords: ["실조형", "소뇌", "균형", "협응"]
+  },
+  {
+    question: "실조형(ataxic) 뇌성마비에서 특히 많이 문제가 되는 기능은?",
+    options: [
+      "호흡근의 강직",
+      "소근육 활동(fine motor)",
+      "안구운동 마비",
+      "연하 곤란",
+      "발성 장애만 단독으로 문제된다."
+    ],
+    answer: 2,
+    explanation:
+      "실조형 뇌성마비에서는 저긴장과 함께 특히 소근육 활동(fine motor)에 많은 문제를 보이는 경우가 많다.",
+    keywords: ["실조형", "fine motor", "소근육"]
+  },
+  {
+    question: "토마스(Thomas) 검사의 주된 목적은?",
+    options: [
+      "햄스트링 단축 평가",
+      "장딴지근 단축 평가",
+      "엉덩관절 굽힘근 단축 여부 평가",
+      "슬개골 위치 이상 평가",
+      "정강뼈 비틀림 평가"
+    ],
+    answer: 3,
+    explanation:
+      "토마스 검사는 한쪽 다리를 가슴 쪽으로 끌어안았을 때 반대쪽 고관절 폄이 유지되는지 확인하여 고관절 굽힘근(iliopsoas 등)의 단축을 평가한다.",
+    keywords: ["토마스 검사", "고관절 굽힘근", "단축"]
+  },
+  {
+    question:
+      "토마스 검사에서 반대쪽 다리가 침대에서 들리거나 고관절이 완전히 펴지지 않는다면 무엇을 의미하는가?",
+    options: [
+      "햄스트링 단축",
+      "고관절 굽힘근 단축 또는 구축",
+      "슬개골 상방 변위",
+      "장딴지근 단축",
+      "정강뼈 비틀림 증가"
+    ],
+    answer: 2,
+    explanation:
+      "반대쪽 다리가 뜨거나 완전 폄이 되지 않으면 고관절 굽힘근 단축(구축)을 의미한다.",
+    keywords: ["토마스", "양성 소견", "굽힘근 단축"]
+  },
+  {
+    question: "스테헬리(Staheli) 검사의 목적은?",
+    options: [
+      "고관절 외전근 약화 평가",
+      "고관절 굽힘 구축 정도 평가",
+      "슬개골 외측 전위 평가",
+      "정강뼈 비틀림 각 평가",
+      "장딴지근 단축 평가"
+    ],
+    answer: 2,
+    explanation:
+      "스테헬리 검사는 엎드린 자세에서 고관절을 신전시키며 허벅지와 침대가 이루는 각도로 고관절 굽힘 구축 정도를 평가한다.",
+    keywords: ["스테헬리", "Staheli", "고관절 굽힘 구축"]
+  },
+  {
+    question:
+      "엎드린 자세에서 무릎 90° 굽힘 후 고관절 안쪽·가쪽돌림 범위를 확인하는 검사의 해석으로 옳은 것은?",
+    options: [
+      "과도한 안쪽돌림 증가는 대퇴골 후경사 증가를 시사한다.",
+      "과도한 안쪽돌림 증가는 대퇴골 앞경사(전염각) 증가를 시사한다.",
+      "과도한 가쪽돌림 증가는 대퇴골 전염각 증가를 시사한다.",
+      "내·외회전 범위는 대퇴골 전염각과 무관하다.",
+      "과도한 가쪽돌림 증가는 항상 정강뼈 비틀림을 의미한다."
+    ],
+    answer: 2,
+    explanation:
+      "고관절 안쪽돌림이 과도하면 대퇴골 앞경사(전염각) 증가를, 바깥돌림이 과도하면 전염각 감소 또는 후경사를 시사한다.",
+    keywords: ["고관절 내회전", "전염각", "앞경사 증가"]
+  },
+  {
+    question: "크레이그(Craig) 테스트에서 평가하는 것은 무엇인가?",
+    options: [
+      "슬개골 상하 위치",
+      "대퇴골 경사각",
+      "대퇴골 전염각(anteversion)",
+      "정강뼈 전방 전위",
+      "고관절 외전근 근력"
+    ],
+    answer: 3,
+    explanation:
+      "크레이그 테스트는 대전자가 가장 측면에서 잘 만져질 때 경골이 수직과 이루는 각도를 측정하여 대퇴골 전염각을 평가한다.",
+    keywords: ["크레이그", "Craig", "전염각", "anteversion"]
+  },
+  {
+    question: "크레이그(Craig) 테스트에서 정상 대퇴골 전염각 범위로 알맞은 것은?",
+    options: ["0~5°", "5~10°", "10~15°", "20~25°", "30° 이상"],
+    answer: 3,
+    explanation: "크레이그 테스트에서 정상 대퇴골 전염각은 약 10~15° 정도이다.",
+    keywords: ["크레이그", "전염각", "10~15도"]
+  },
+  {
+    question:
+      "햄스트링 단축과 무릎 관절주머니·인대 단축을 구분하기 위한 검사에서, 고관절이 충분히 펴진 상태에서도 무릎이 완전히 펴지지 않는다면 더 의심해야 할 것은?",
+    options: [
+      "햄스트링 단축",
+      "고관절 굽힘근 단축",
+      "무릎 뒤쪽 관절주머니·인대 단축",
+      "장딴지근 단축",
+      "정강뼈 비틀림"
+    ],
+    answer: 3,
+    explanation:
+      "고관절이 충분히 폄된 상태에서도 무릎 폄 제한이 남아 있으면 햄스트링보다는 관절주머니·인대 단축 가능성이 크다.",
+    keywords: ["햄스트링 검사", "관절주머니", "인대 단축"]
+  },
+  {
+    question:
+      "햄스트링 단축 평가에서 한쪽 다리를 고정하고 반대쪽 고관절을 90° 굽힌 뒤 무릎을 펴면서 측정하는 각도는?",
+    options: [
+      "Q-angle",
+      "Popliteal angle(팝플리테알 각)",
+      "Craig angle",
+      "Böhler angle",
+      "Anteversion angle"
+    ],
+    answer: 2,
+    explanation:
+      "고관절 90° 굽힘 상태에서 무릎을 폄하며 넙다리뼈와 정강뼈가 이루는 각을 팝플리테알 각이라 하며 햄스트링 단축을 평가한다.",
+    keywords: ["팝플리테알 각", "popliteal angle", "햄스트링"]
+  },
+  {
+    question:
+      "장딴지근(비복근)과 가자미근 단축을 구분할 때, 무릎을 굽혔을 때 발등굽힘이 잘 된다면 어떤 해석이 옳은가?",
+    options: [
+      "가자미근 단축이 있다.",
+      "장딴지근 단축이 없다.",
+      "장딴지근 단축이 주 원인이다.",
+      "무릎과 무관한 구축이다.",
+      "정강뼈 비틀림 때문이다."
+    ],
+    answer: 3,
+    explanation:
+      "무릎을 굽히면 장딴지근이 이완되므로 발등굽힘이 좋아지는 경우 장딴지근(비복근) 단축에 의한 제한으로 본다.",
+    keywords: ["장딴지근", "비복근", "가자미근", "발등굽힘"]
+  },
+  {
+    question: "경직(spasticity)과 구축(contracture)에 대한 설명으로 옳은 것은?",
+    options: [
+      "경직은 속도와 무관하게 항상 일정한 저항을 보인다.",
+      "구축은 빠르게 신장할수록 저항이 감소한다.",
+      "경직은 빠르게 신장할수록 저항이 증가하는 속도 의존적 특성을 가진다.",
+      "구축은 신장 속도에 따라 저항이 크게 변한다.",
+      "둘 다 속도 의존성과는 무관하다."
+    ],
+    answer: 3,
+    explanation:
+      "경직은 속도 의존적으로 빠르게 신장할수록 저항이 증가하고, 구축은 구조적 제한으로 속도와 관계없이 항상 제한된다.",
+    keywords: ["경직", "구축", "속도 의존"]
+  },
+  {
+    question: "정강뼈 비틀림(tibial torsion) 검사는 주로 무엇을 평가하는가?",
+    options: [
+      "대퇴골 전염각",
+      "슬개골 위치",
+      "정강뼈의 가쪽돌림/안쪽돌림 정도",
+      "고관절 외전근 약화",
+      "발목의 배측굴곡 각도"
+    ],
+    answer: 3,
+    explanation:
+      "정강뼈 비틀림 검사는 무릎과 발의 정렬, 무릎 굽힘 상태에서 정강뼈와 수직선·대퇴축이 이루는 각도를 통해 정강뼈의 비틀림 정도를 평가한다.",
+    keywords: ["정강뼈 비틀림", "tibial torsion"]
+  },
+  {
+    question:
+      "뇌성마비 유형 중 독립 보행이 상대적으로 더 어려운 경우가 많은 것은?",
+    options: [
+      "경직형과 실조형",
+      "실조형과 무정위형",
+      "무정위형 및 혼합형",
+      "경직형과 편마비형",
+      "실조형과 반신마비형"
+    ],
+    answer: 3,
+    explanation:
+      "경직형·실조형에 비해 무정위형, 혼합형 등의 경우 독립 보행이 어려운 경우가 많다.",
+    keywords: ["뇌성마비", "무정위형", "혼합형", "보행"]
+  },
+  {
+    question:
+      "경직형 반신마비(spastic hemiplegia) 보행 분류에서 유형 1(drop foot)의 특징으로 옳은 것은?",
+    options: [
+      "디딤기 전체에서 발등굽힘이 과도하다.",
+      "흔듦기(swing) 동안 발바닥굽힘이 과도하여 발끝이 처지는 양상이다.",
+      "항상 젖힘무릎(genu recurvatum)이 동반된다.",
+      "발목은 정상이고 오로지 엉덩관절만 문제가 된다.",
+      "흔듦기 동안 무릎 과다 굽힘이 특징이다."
+    ],
+    answer: 2,
+    explanation:
+      "유형 1은 흔듦기 동안 과도한 발바닥굽힘으로 처진발(drop foot)이 나타나고 이를 보상하기 위해 고관절·무릎 굽힘이 증가한다.",
+    keywords: ["반신마비", "유형 1", "drop foot"]
+  },
+  {
+    question:
+      "경직형 반신마비 보행에서 장딴지근 경직·구축으로 인한 참꿈치들린휜발(equinus-varus)이 특징인 유형은?",
+    options: [
+      "유형 1",
+      "유형 2",
+      "유형 3",
+      "유형 4",
+      "유형 5"
+    ],
+    answer: 2,
+    explanation:
+      "유형 2는 장딴지근 경직·구축으로 인한 equinus + varus 변형이 특징이며 반신마비에서 가장 흔한 형태이다.",
+    keywords: ["반신마비", "유형 2", "equinus-varus"]
+  },
+  {
+    question:
+      "경직형 반신마비 보행 분류에서 유형 2b형의 특징으로 옳은 것은?",
+    options: [
+      "무릎 중립, 엉덩관절 굽힘 증가",
+      "젖힘무릎(genu recurvatum)이 동반된다.",
+      "무릎 과도 굽힘이 초기접지기에서 나타난다.",
+      "골반 심한 전방경사만 동반된다.",
+      "발목 발등굽힘 과다와 동반된다."
+    ],
+    answer: 2,
+    explanation:
+      "유형 2b는 참꿈치들린휜발에 젖힘무릎(genu recurvatum)이 함께 나타나는 형태이다.",
+    keywords: ["반신마비", "유형 2b", "genu recurvatum"]
+  },
+  {
+    question:
+      "경직형 반신마비 보행에서 장딴지근 경직·구축 + 햄스트링과 대퇴사두근 동시수축으로 무릎 움직임이 줄어드는 유형은?",
+    options: [
+      "유형 1",
+      "유형 2",
+      "유형 3",
+      "유형 4",
+      "유형 5"
+    ],
+    answer: 3,
+    explanation:
+      "유형 3은 발목 발등굽힘 제한(유형2와 동일)에 더해 햄스트링과 대퇴사두근 동시수축으로 무릎 움직임이 감소하고 초기 접지기 과도 굽힘, 흔듦기 굽힘 제한이 나타난다.",
+    keywords: ["반신마비", "유형 3", "동시수축"]
+  },
+  {
+    question:
+      "경직형 반신마비 보행에서 골반 회전 이상, 엉덩관절 굽힘 증가, 모음(adduction), 안쪽돌림(internal rotation)이 추가되는 유형은?",
+    options: [
+      "유형 1",
+      "유형 2",
+      "유형 3",
+      "유형 4",
+      "유형 5"
+    ],
+    answer: 4,
+    explanation:
+      "유형 4는 유형 3의 문제에 더해 골반·엉덩관절 문제(굽힘 증가, 모음, 안쪽돌림)가 동반되는 형태이다.",
+    keywords: ["반신마비", "유형 4", "골반 회전", "IR"]
+  },
+  {
+    question:
+      "경직형 양하지마비(spastic diplegia) 보행 분류 중 웅크림 보행(crouch gait)의 특징으로 옳은 것은?",
+    options: [
+      "발목 과도 발바닥굽힘, 무릎·엉덩관절 과다 폄",
+      "발목 과도 발등굽힘, 무릎·엉덩관절 과다 굽힘",
+      "발목 중립, 무릎 완전 폄, 엉덩관절 중립",
+      "양측 젖힘무릎과 함께 발바닥굽힘 감소",
+      "발목 문제 없이 골반만 전방경사"
+    ],
+    answer: 2,
+    explanation:
+      "웅크림 보행은 발목 과도 발등굽힘, 무릎·엉덩관절 과다 굽힘이 디딤기 전 과정에서 나타나는 가장 심한 양하지마비 보행 형태이다.",
+    keywords: ["양하지마비", "crouch gait", "발등굽힘", "과도 굽힘"]
+  },
+  {
+    question:
+      "경직형 양하지마비 보행 분류에서 겉보기 꿈치들린휜발(apparent equinus)에 대한 설명으로 옳은 것은?",
+    options: [
+      "발목의 발바닥굽힘이 실제로 매우 심하다.",
+      "발목은 비교적 정상이고 무릎·엉덩관절 문제로 인해 꿈치들린 것처럼 보인다.",
+      "항상 젖힘무릎이 동반된다.",
+      "발목의 과도한 발등굽힘이 특징이다.",
+      "단측에만 나타나는 보행양상이다."
+    ],
+    answer: 2,
+    explanation:
+      "겉보기 참꿈치들린휜발은 겉으로는 equinus처럼 보이나 실제로는 무릎·엉덩관절 굽힘 문제 비중이 더 큰 형태이다.",
+    keywords: ["apparent equinus", "겉보기", "무릎·엉덩관절"]
+  },
+  {
+    question:
+      "뇌성마비 아동의 발·발목 수술 적응증과 관련된 내용으로 옳은 것은?",
+    options: [
+      "가장 흔한 발 변형은 편평족이다.",
+      "꿈치들린휜발(equinus deformity)은 드물다.",
+      "꿈치들린휜발은 뇌성마비 아동의 약 70%에서 관찰되는 가장 흔한 발 변형이다.",
+      "장딴지근보다 정강뼈가 덜 자라서 상대적 단축이 생긴다.",
+      "발 변형은 성장기와 무관하게 나타난다."
+    ],
+    answer: 3,
+    explanation:
+      "뇌성마비 아동에서 equinus 변형은 약 70%에서 관찰되며 가장 흔한 발 변형이다. 장딴지근 성장 < 정강뼈 성장으로 성장기 상대적 단축이 두드러진다.",
+    keywords: ["equinus", "70%", "장딴지근", "발 변형"]
+  },
+  {
+    question:
+      "뇌성마비 아동의 엉덩관절 수술과 관련하여 모음(adduction) 변형 및 아탈구가 있는 경우 적절한 술기 선택은?",
+    options: [
+      "성장 plate 닫힌 후까지 기다린다.",
+      "증상이 없으면 경과관찰만 한다.",
+      "일단계 다수준 수술 원칙과 관계없이 즉각 수술을 고려한다.",
+      "지면반발 AFO 적용 후 호전 없을 때만 수술한다.",
+      "약물치료만으로 충분하다."
+    ],
+    answer: 3,
+    explanation:
+      "모음 변형으로 인해 고관절 아탈구가 있는 경우에는 일단계 다수준 수술 원칙과 무관하게 고관절 보호를 위해 즉각적인 수술이 필요하다.",
+    keywords: ["고관절", "adduction deformity", "아탈구", "즉각 수술"]
+  },
+  {
+    question:
+      "보바스(Bobath) 신경계 발달치료(NDT)의 기본 개념으로 옳은 것은?",
+    options: [
+      "근력 강화만을 위한 단순 저항운동이다.",
+      "근막 이완만을 목표로 한다.",
+      "촉진과 핸들링을 통해 비정상 반사활동을 억제하고 정상 동작 재학습을 돕는 접근이다.",
+      "주로 기계적 견인만을 이용한다.",
+      "평형반응 훈련은 포함하지 않는다."
+    ],
+    answer: 3,
+    explanation:
+      "보바스는 촉진(facilitation)과 핸들링(handling)을 통해 비정상 반사활동을 억제하고 정상 자세·동작 재학습을 유도하는 문제해결형 접근이다.",
+    keywords: ["보바스", "NDT", "촉진", "핸들링"]
+  },
+  {
+    question:
+      "보바스 치료 원칙에 대한 설명으로 가장 알맞은 것은?",
+    options: [
+      "연령과 무관하게 동일한 운동패턴을 반복시킨다.",
+      "비정상 근긴장도만을 보고 치료하며 환경은 고려하지 않는다.",
+      "평가와 치료를 분리해서 시행한다.",
+      "연령에 맞는 정상 운동패턴을 발달 순서에 맞춰 제공하고, ADL과 기능에 연결해 적용한다.",
+      "수동운동만 시행하며 능동 움직임은 최소화한다."
+    ],
+    answer: 4,
+    explanation:
+      "보바스는 발달 순서에 맞는 정상 운동패턴을 경험하게 하고, 기능적 ADL에 연결하며 환경·심리 등 비신경학적 측면도 고려한다.",
+    keywords: ["보바스", "발달 순서", "ADL", "환경"]
+  },
+  {
+    question:
+      "경직형 반신마비 아동에서 보바스 접근 시 적절한 전략은?",
+    options: [
+      "반마비측 팔·다리는 사용하지 않게 휴식시키는 것이 좋다.",
+      "항상 건강한 쪽만 사용하도록 교육한다.",
+      "일상에서 항상 두 손을 사용하도록 유도하고, 침범된 쪽으로 장난감이나 물건을 제공한다.",
+      "무조건 보행훈련만 집중한다.",
+      "수동 스트레칭만 반복한다."
+    ],
+    answer: 3,
+    explanation:
+      "반신마비형에서는 움직임 비대칭을 줄이기 위해 두 손 사용을 유도하고, 침범된 쪽으로 장난감을 주어 사용을 촉진한다.",
+    keywords: ["보바스", "반신마비", "두 손 사용"]
+  },
+  {
+    question:
+      "느림비틀림운동형(무정위형) 뇌성마비 아동에서 보바스 접근으로 적절한 것은?",
+    options: [
+      "무정위 운동을 유발하기 위해 머리를 자꾸 뒤로 젖힌다.",
+      "몸통을 대칭적으로 정렬하고 몸쪽부 안정성을 먼저 확보한 뒤 중간자세(mid-range)를 찾게 한다.",
+      "파악반사를 활용하기 위해 손에 자꾸 자극을 준다.",
+      "흥분을 높이기 위해 자극적인 환경을 제공한다.",
+      "주로 침상 안정만 유지한다."
+    ],
+    answer: 2,
+    explanation:
+      "무정위형에서는 대칭 정렬과 몸쪽부 안정성 확보, 중간범위 조절, 과도한 흥분 감소, 파악반사 억제가 중요하다.",
+    keywords: ["무정위형", "보바스", "중간범위", "몸통 안정"]
+  },
+  {
+    question:
+      "슈트(suit) 치료의 주된 목적은 무엇인가?",
+    options: [
+      "관절 구축 교정만을 위한 수술 대체요법",
+      "뇌성마비 아동의 근력 강화와 고유수용성 감각 촉진",
+      "지속적 견인을 통한 척추 정렬 교정",
+      "감각 차단을 통한 과민성 감소",
+      "호흡근만 선택적으로 강화하는 치료"
+    ],
+    answer: 2,
+    explanation:
+      "슈트 치료는 다양한 탄성복·슈트를 이용해 근력 강화와 고유수용성 감각을 촉진하는 것이 목적이다.",
+    keywords: ["슈트", "suit", "근력 강화", "고유수용성"]
+  },
+  {
+    question:
+      "보이타(Vojta) 치료법의 핵심 개념으로 옳은 것은?",
+    options: [
+      "능동적 보행훈련만 반복한다.",
+      "특정 자세에서의 호흡 패턴만 교정한다.",
+      "특정 부위를 자극하여 반사적 기기와 반사적 뒤집기와 같은 선천적 운동패턴을 유도한다.",
+      "기립 자세에서만 적용 가능하다.",
+      "감각자극을 최대한 차단하는 치료법이다."
+    ],
+    answer: 3,
+    explanation:
+      "보이타는 엎드린 등 특정 자세에서 부위를 자극해 반사적 기기(creeping)·뒤집기(rolling)를 유도하여 잠재된 패턴을 활성화하는 치료법이다.",
+    keywords: ["보이타", "Vojta", "reflex creeping", "rolling"]
+  },
+  {
+    question:
+      "감각통합(sensory integration, SI) 치료의 주요 적용 대상 질환으로 옳은 것은?",
+    options: [
+      "급성 골절",
+      "심근경색",
+      "ADHD, 학습장애, 자폐 스펙트럼 장애",
+      "급성 폐렴",
+      "말초신경 절단"
+    ],
+    answer: 3,
+    explanation:
+      "감각통합 치료는 감각처리·판별 문제, 전정·고유수용성 문제, 실행장애 등에 적용되며 특히 학습장애, ADHD, 자폐 아동에서 많이 사용된다.",
+    keywords: ["감각통합", "SI", "ADHD", "자폐"]
+  },
+  {
+    question:
+      "다운증후군(Down syndrome)의 원인으로 가장 알맞은 것은?",
+    options: [
+      "5번 염색체 짧은 팔 유실",
+      "15번 염색체 결손",
+      "21번 염색체 삼염색체(trisomy)",
+      "X염색체 삭제",
+      "Y염색체 결손"
+    ],
+    answer: 3,
+    explanation:
+      "다운증후군은 21번 염색체가 하나 더 많은 삼염색체성 질환으로, 염색체 이상 중 가장 흔한 질환이다.",
+    keywords: ["다운증후군", "21번", "trisomy"]
+  },
+  {
+    question:
+      "다운증후군 아동에서 흔히 동반되는 문제로 옳은 것은?",
+    options: [
+      "심장 기형이 거의 없다.",
+      "백혈병 위험은 감소한다.",
+      "선천성 심장병, 시력·청력 문제, 발달 지연 등이 흔하다.",
+      "근긴장이 항상 과도하게 증가한다.",
+      "평균 수명은 일반인과 크게 차이가 없다."
+    ],
+    answer: 3,
+    explanation:
+      "다운증후군에서는 선천성 심장병, 시력·청력 문제, 근력 저하와 발달 지연, 백혈병 위험 증가, 조기 노화 등이 동반될 수 있다.",
+    keywords: ["다운증후군", "심장 기형", "발달 지연"]
+  },
+  {
+    question:
+      "발달성 협응 장애(DCD)에 대한 설명으로 옳은 것은?",
+    options: [
+      "명확한 중추신경계 구조 병변이 필수적이다.",
+      "낮은 근긴장도, 근력 및 지구력 저하로 인해 운동기술 발달이 지연되고 일상 과제가 어렵다.",
+      "감각 소실이 주된 원인이다.",
+      "언제나 지능 저하가 동반된다.",
+      "성인기에만 발생한다."
+    ],
+    answer: 2,
+    explanation:
+      "DCD는 신경학적 질환은 없으나 저긴장, 근력·지구력 저하 등으로 운동기술 발달 지연과 실조가 나타나 일상 과제가 어렵다.",
+    keywords: ["DCD", "발달성 협응 장애", "저긴장"]
+  },
+  {
+    question:
+      "프래더-윌리(Prader–Willi) 증후군의 특징으로 가장 알맞은 것은?",
+    options: [
+      "5번 염색체 짧은 팔 결손, 고양이 울음소리",
+      "15번 염색체 이상, 시상하부 기능장애, 식욕 과다와 비만",
+      "15번 염색체 결손, 행복한 인상과 과도한 웃음",
+      "X염색체 이상, 반복적인 손 비비기",
+      "21번 염색체 삼염색체, 심장 기형"
+    ],
+    answer: 2,
+    explanation:
+      "Prader–Willi는 15번 염색체 이상과 시상하부 기능장애로, 저긴장·발달 장애·지능 장애·저신장·식욕 과다와 비만이 특징이다.",
+    keywords: ["Prader-Willi", "15번", "식욕 과다", "비만"]
+  },
+  {
+    question:
+      "레트(Rett) 증후군의 특징으로 옳은 것은?",
+    options: [
+      "남아에서 주로 나타나며 정상 발달이 지속된다.",
+      "출생 직후부터 심한 발달 지연이 지속된다.",
+      "6–18개월까지 정상 발달 후 인지·운동·언어 기능 상실과 반복적 손동작이 나타난다.",
+      "5번 염색체 짧은 팔 유실이 원인이다.",
+      "성인기에 처음 진단된다."
+    ],
+    answer: 3,
+    explanation:
+      "Rett 증후군은 여아에서 6–18개월 정상 발달 후 전반적 발달 퇴행, 손 비비기(hand wringing) 등의 반복 손동작이 특징이다.",
+    keywords: ["Rett", "발달 퇴행", "hand wringing"]
+  },
+  {
+    question:
+      "묘성(Cri-du-chat) 증후군의 대표적 특징은?",
+    options: [
+      "행복한 표정과 과도한 웃음",
+      "고양이 울음소리 같은 울음과 5번 염색체 짧은 팔 유실",
+      "심한 비만과 식욕 증가",
+      "반복적인 손 비비기",
+      "지속적인 발작과 근긴장 증가"
+    ],
+    answer: 2,
+    explanation:
+      "묘성 증후군은 5번 염색체 짧은 팔 유실에 의해 발생하며, 고양이 울음소리 같은 울음과 후두 결함, 양안 과다격리 등이 특징이다.",
+    keywords: ["Cri-du-chat", "5번", "고양이 울음소리"]
+  },
+  {
+    question:
+      "엔젤만(Angelman) 증후군의 주요 특징으로 옳은 것은?",
+    options: [
+      "비만과 식욕 과다",
+      "고양이 울음소리 같은 울음",
+      "발달 지연, 언어 장애, 돌발 웃음과 행복감이 많은 행동",
+      "반복적인 손 비비기",
+      "척수갈림증과 동반된다."
+    ],
+    answer: 3,
+    explanation:
+      "Angelman 증후군은 15번 염색체 결손과 연관되며 발달 지연, 언어 장애, 돌발 웃음, 행복감 많은 행동이 특징이다.",
+    keywords: ["Angelman", "15번", "돌발 웃음"]
+  },
+  {
+    question:
+      "자폐 스펙트럼 장애(ASD)에 대한 설명으로 가장 알맞은 것은?",
+    options: [
+      "주로 성인기에 처음 나타난다.",
+      "주로 생후 12–24개월경에 사회적 행동과 언어 사용의 발달 정체·퇴행이 관찰된다.",
+      "발달 단계에서 항상 운동 기능만 저하된다.",
+      "유전적 요인은 거의 관련 없다.",
+      "형제·자매에서의 위험도는 일반 인구와 동일하다."
+    ],
+    answer: 2,
+    explanation:
+      "ASD는 대개 생후 1~2세에 사회성·언어 등 발달 정체 또는 퇴행이 관찰되며, 유전·가족력이 중요한 위험인자이다.",
+    keywords: ["ASD", "12~24개월", "사회성", "언어"]
+  },
+  {
+    question:
+      "물뇌증(수두증, hydrocephalus)에 대한 설명으로 옳은 것은?",
+    options: [
+      "척추갈림증과는 관련이 없다.",
+      "뇌척수액 생산 감소로 인해 발생한다.",
+      "뇌척수액 과잉 생성 또는 흡수 장애로 뇌압이 상승하고 뇌실이 확장된다.",
+      "주로 말초신경병증과 연관된다.",
+      "치료는 약물치료만으로 충분하다."
+    ],
+    answer: 3,
+    explanation:
+      "수두증은 뇌척수액 과잉 생성 또는 흡수 장애로 뇌압이 상승하고 뇌실 확장, 뇌손상이 나타나며, 션트 수술이 대표적 치료이다.",
+    keywords: ["수두증", "hydrocephalus", "뇌척수액", "션트"]
+  },
+  {
+    question:
+      "척추갈림증(spina bifida)의 낭성(cystica) 형태 중 신경학적 증상이 없을 수 있는 형태는?",
+    options: [
+      "수막척수탈출증(meningomyelocele)",
+      "수막탈출증(meningocele)",
+      "척수탈출증(myelocele)",
+      "공동척수탈출증(myelocystocele)",
+      "잠재성 척추갈림증(occulta)"
+    ],
+    answer: 2,
+    explanation:
+      "수막탈출증은 수막과 뇌척수액만 탈출된 형태로 낭은 있으나 신경조직이 포함되지 않아 신경학적 증상이 없을 수 있다.",
+    keywords: ["spina bifida", "meningocele", "신경학적 증상 없음"]
+  },
+  {
+    question:
+      "뒤시엔느(Duchenne) 근이영양증의 특징으로 옳은 것은?",
+    options: [
+      "성인기 이후 발병하며 매우 경하다.",
+      "여자에서만 발생한다.",
+      "반성 열성(X-linked recessive) 유전으로 주로 남아에서, 장딴지근 가성비대와 Gowers 징후가 나타난다.",
+      "말초신경 탈수초가 주 병변이다.",
+      "10세 이후에도 대부분 정상 보행을 유지한다."
+    ],
+    answer: 3,
+    explanation:
+      "Duchenne 근이영양증은 X-linked recessive로 남아에서 흔하며, 장딴지근 가성비대, 보행 지연, 5세경 Gowers 징후, 점진적 보행 상실이 특징이다.",
+    keywords: ["Duchenne", "X-linked", "Gowers", "가성비대"]
+  },
+  {
+    question:
+      "베커(Becker) 근이영양증에 대한 설명으로 가장 알맞은 것은?",
+    options: [
+      "Duchenne보다 더 이르고 심한 경과를 보인다.",
+      "보행은 유아기 이전에 완전히 소실된다.",
+      "Duchenne보다 발병이 늦고 경과가 완만해 청소년기 이후에도 보행이 가능한 경우가 많다.",
+      "여자에게만 나타난다.",
+      "심근 침범이 없고 예후가 항상 양호하다."
+    ],
+    answer: 3,
+    explanation:
+      "Becker 근이영양증은 Duchenne보다 발병이 늦고 경과가 완만하여 15세 이후까지 보행이 가능하고 30–40대까지 생존하는 경우가 많다.",
+    keywords: ["Becker", "Duchenne보다 경함", "늦은 발병"]
+  },
+  {
+    question:
+      "척수 근위축증(SMA) 제1형(베르드니히–호프만병)에 대한 설명으로 옳은 것은?",
+    options: [
+      "생후 18개월 이후에 발병하며 비교적 경하다.",
+      "생후 6개월 이내 발병하고 대부분 2세 이전 호흡기 문제로 사망할 수 있다.",
+      "청소년기에 발병하며 보행은 보존된다.",
+      "주로 감각신경세포의 퇴행이 문제이다.",
+      "지능 저하가 주 증상이다."
+    ],
+    answer: 2,
+    explanation:
+      "SMA 제1형은 생후 6개월 이내에 발병하는 중증형으로, 호흡부전과 흡인성 폐렴 등으로 2세 이전 사망하는 경우가 많다.",
+    keywords: ["SMA 1형", "Werdnig-Hoffmann", "6개월 이내"]
+  },
+  {
+    question:
+      "척수 근위축증(SMA) 제3형(쿠겔버그–웰란더병)의 임상 양상으로 알맞은 것은?",
+    options: [
+      "생후 수개월 내에 중증으로 발현된다.",
+      "혼자 앉지도 못한다.",
+      "생후 18개월 이후 발병하며 혼자 서고 걷기가 가능하지만 일어나기·허리 펴기 등이 어렵다.",
+      "항상 호흡부전으로 영아기에 사망한다.",
+      "감각 소실이 주 증상이다."
+    ],
+    answer: 3,
+    explanation:
+      "SMA 제3형은 18개월 이후 발병하는 비교적 경한 형태로, 서고 걷기는 가능하나 근력 약화로 기능적 제한이 나타난다.",
+    keywords: ["SMA 3형", "Kugelberg-Welander", "걷기 가능"]
+  }
+];
+
+    // 🔹 여기서 id, category 자동 부여
+    const questionBank = rawQuestions.map((q, idx) => ({
+      id: idx + 1,
+      category: DEFAULT_CATEGORY,
+      ...q
+    }));
+
+    // ===== 상태 관리 =====
+    let mode = "quiz"; // "quiz" or "recall"
+    let currentIndex = 0;
+    let filteredQuestions = [...questionBank];
+    let score = 0;
+    let correctCount = 0;
+    let answeredCount = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let wrongNote = [];
+
+    const categorySelect = document.getElementById("categorySelect");
+    const categoryChip = document.getElementById("categoryChip");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsListEl = document.getElementById("optionsList");
+    const qIndexEl = document.getElementById("qIndex");
+    const feedbackEl = document.getElementById("feedback");
+    const checkBtn = document.getElementById("checkBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const statProgressEl = document.getElementById("statProgress");
+    const statCountEl = document.getElementById("statCount");
+    const statAccuracyEl = document.getElementById("statAccuracy");
+    const statScoreEl = document.getElementById("statScore");
+    const statComboEl = document.getElementById("statCombo");
+    const statBestComboEl = document.getElementById("statBestCombo");
+    const wrongListEl = document.getElementById("wrongList");
+    const modeQuizBtn = document.getElementById("modeQuiz");
+    const modeRecallBtn = document.getElementById("modeRecall");
+    const recallRow = document.getElementById("recallRow");
+    const recallInput = document.getElementById("recallInput");
+    const recallCheckBtn = document.getElementById("recallCheckBtn");
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function resetStats() {
+      score = 0;
+      correctCount = 0;
+      answeredCount = 0;
+      combo = 0;
+      bestCombo = 0;
+      wrongNote = [];
+      updateStats();
+      renderWrongList();
+    }
+
+    // 🔹 카테고리는 이제 소아물리 하나라서 아주 단순화
+    function applyFilter() {
+      filteredQuestions = [...questionBank];
+      categoryChip.textContent = DEFAULT_CATEGORY;
+      shuffleArray(filteredQuestions);
+      currentIndex = 0;
+      resetStats();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (filteredQuestions.length === 0) {
+        questionTextEl.textContent =
+          "해당 파트에 등록된 문제가 없습니다. questionBank에 문제를 추가해 주세요.";
+        optionsListEl.innerHTML = "";
+        qIndexEl.textContent = "문제 0 / 0";
+        feedbackEl.textContent = "";
+        checkBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+      checkBtn.disabled = false;
+      const q = filteredQuestions[currentIndex];
+      qIndexEl.textContent = `문제 ${currentIndex + 1} / ${filteredQuestions.length}`;
+      questionTextEl.textContent = q.question;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "";
+      nextBtn.disabled = true;
+      optionsListEl.innerHTML = "";
+
+      if (mode === "quiz") {
+        optionsListEl.style.display = "flex";
+        recallRow.style.display = "none";
+        q.options.forEach((opt, idx) => {
+          const li = document.createElement("li");
+          li.className = "option-item";
+          li.dataset.index = idx + 1;
+          li.innerHTML = `
+            <span class="option-label">${idx + 1}.</span>
+            <div class="option-text">
+              <label>
+                <input type="radio" name="option" value="${idx + 1}" />
+                ${opt}
+              </label>
+            </div>
+          `;
+          li.addEventListener("click", () => {
+            const radio = li.querySelector("input[type=radio]");
+            radio.checked = true;
+          });
+          optionsListEl.appendChild(li);
+        });
+      } else {
+        // 암기모드
+        optionsListEl.style.display = "none";
+        recallRow.style.display = "flex";
+        recallInput.value = "";
+      }
+    }
+
+    function getSelectedOption() {
+      const radios = document.querySelectorAll("input[name='option']");
+      for (const r of radios) {
+        if (r.checked) return parseInt(r.value, 10);
+      }
+      return null;
+    }
+
+    function markOptions(correctIdx, chosenIdx) {
+      const items = optionsListEl.querySelectorAll(".option-item");
+      items.forEach((item) => {
+        const idx = parseInt(item.dataset.index, 10);
+        item.classList.remove("correct", "wrong");
+        if (idx === correctIdx) {
+          item.classList.add("correct");
+        }
+        if (chosenIdx && idx === chosenIdx && chosenIdx !== correctIdx) {
+          item.classList.add("wrong");
+        }
+      });
+    }
+
+    function addWrongNote(question, chosen) {
+      if (wrongNote.find((w) => w.id === question.id)) return;
+      wrongNote.push({
+        id: question.id,
+        category: question.category,
+        question: question.question,
+        correct: question.options ? question.options[question.answer - 1] : "",
+        explanation: question.explanation || "",
+        chosen
+      });
+      renderWrongList();
+    }
+
+    function renderWrongList() {
+      wrongListEl.innerHTML = "";
+      if (wrongNote.length === 0) {
+        wrongListEl.innerHTML =
+          '<div class="mini" style="margin-top:4px;">오답이 아직 없습니다. 틀린 문제들이 여기 쌓입니다.</div>';
+        return;
+      }
+      wrongNote.forEach((w, idx) => {
+        const div = document.createElement("div");
+        div.className = "wrong-item";
+        div.innerHTML = `
+          <div class="mini">#${idx + 1} · ${w.category}</div>
+          <div><strong>Q.</strong> ${w.question}</div>
+          <div><strong>정답:</strong> ${w.correct}</div>
+          <div class="mini"><strong>해설:</strong> ${w.explanation}</div>
+        `;
+        wrongListEl.appendChild(div);
+      });
+    }
+
+    function updateStats() {
+      const total = filteredQuestions.length || 1;
+      const progress = Math.round((currentIndex / total) * 100);
+      statProgressEl.textContent = `${progress}%`;
+      statCountEl.textContent = `${currentIndex} / ${total}문제`;
+      const accuracy =
+        answeredCount === 0
+          ? 0
+          : Math.round((correctCount / answeredCount) * 100);
+      statAccuracyEl.textContent = `${accuracy}%`;
+      statScoreEl.textContent = `${score}점`;
+      statComboEl.textContent = combo.toString();
+      statBestComboEl.textContent = `최고 ${bestCombo}연속`;
+    }
+
+    function checkQuizAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const selected = getSelectedOption();
+      if (!selected) {
+        feedbackEl.textContent = "보기를 선택해줘!";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      const isCorrect = selected === q.answer;
+      answeredCount++;
+      if (isCorrect) {
+        feedbackEl.textContent = "정답! 👍";
+        feedbackEl.className = "correct";
+        correctCount++;
+        combo++;
+        score += 5;
+        if (combo > bestCombo) bestCombo = combo;
+      } else {
+        feedbackEl.textContent = `오답 😢 정답은 ${q.answer}번: ${q.options[q.answer - 1]}`;
+        feedbackEl.className = "wrong";
+        score = Math.max(0, score - 1);
+        addWrongNote(q, q.options[selected - 1]);
+        combo = 0;
+      }
+      markOptions(q.answer, selected);
+      nextBtn.disabled = false;
+      updateStats();
+    }
+
+    function normalize(text) {
+      return text.toString().trim().replace(/\s+/g, "").toLowerCase();
+    }
+
+    function checkRecallAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const userInput = normalize(recallInput.value);
+      if (!userInput) {
+        feedbackEl.textContent = "키워드를 하나 이상 적어줘!";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      let keyList = [];
+      if (q.keywords && q.keywords.length > 0) {
+        keyList = q.keywords;
+      } else if (q.options && q.options[q.answer - 1]) {
+        keyList = q.options[q.answer - 1]
+          .split(/[\s·,()]+/)
+          .filter((w) => w.length >= 2);
+      }
+      const hit = keyList.some((k) =>
+        userInput.includes(normalize(k))
+      );
+      answeredCount++;
+      if (hit) {
+        feedbackEl.textContent = "키워드 인정! 정답 처리 ✅";
+        feedbackEl.className = "correct";
+        correctCount++;
+        combo++;
+        score += 5;
+        if (combo > bestCombo) bestCombo = combo;
+      } else {
+        feedbackEl.textContent =
+          "핵심 키워드가 부족해… 해설 보고 다시 외우자 😢";
+        feedbackEl.className = "wrong";
+        addWrongNote(q, userInput);
+        combo = 0;
+        score = Math.max(0, score - 1);
+      }
+      updateStats();
+      nextBtn.disabled = false;
+    }
+
+    function gotoNext() {
+      if (currentIndex < filteredQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        updateStats();
+      } else {
+        feedbackEl.textContent =
+          "모든 문제를 풀었어요! 🎉 문제를 더 추가하거나 다시 섞어서 복습해봐.";
+        feedbackEl.className = "correct";
+        nextBtn.disabled = true;
+      }
+    }
+
+    checkBtn.addEventListener("click", () => {
+      if (filteredQuestions.length === 0) {
+        feedbackEl.textContent =
+          "먼저 questionBank에 문제를 추가해야 합니다.";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      if (mode === "quiz") {
+        checkQuizAnswer();
+      } else {
+        checkRecallAnswer();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      gotoNext();
+    });
+
+    shuffleBtn.addEventListener("click", () => {
+      applyFilter();
+    });
+
+    categorySelect.addEventListener("change", () => {
+      applyFilter();
+    });
+
+    modeQuizBtn.addEventListener("click", () => {
+      mode = "quiz";
+      modeQuizBtn.classList.add("active");
+      modeRecallBtn.classList.remove("active");
+      recallRow.style.display = "none";
+      optionsListEl.style.display = "flex";
+      renderQuestion();
+    });
+
+    modeRecallBtn.addEventListener("click", () => {
+      mode = "recall";
+      modeRecallBtn.classList.add("active");
+      modeQuizBtn.classList.remove("active");
+      renderQuestion();
+    });
+
+    recallCheckBtn.addEventListener("click", () => {
+      if (filteredQuestions.length === 0) {
+        feedbackEl.textContent =
+          "먼저 questionBank에 문제를 추가해야 합니다.";
+        feedbackEl.className = "wrong";
+        return;
+      }
+      checkRecallAnswer();
+    });
+
+    if (recallInput) {
+      recallInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          if (filteredQuestions.length === 0) {
+            feedbackEl.textContent =
+              "먼저 questionBank에 문제를 추가해야 합니다.";
+            feedbackEl.className = "wrong";
+            return;
+          }
+          checkRecallAnswer();
+        }
+      });
+    }
+
+    // 🔹 초기 로딩
+    applyFilter();
+    updateStats();
+    renderWrongList();
+  </script>
+</body>
+</html>
